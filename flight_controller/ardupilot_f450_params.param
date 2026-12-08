@@ -1,0 +1,53 @@
+# ==============================================================================
+# ArduCopter Reference Parameters — Quadcopter F450 Two-Tier Air Quality UAV
+# Flight Controller : SpeedyBee F405 WING APP (STM32F405, ICM-42688-P, SPL06)
+# ESC 4-in-1        : JHEMCU RuiBet 55A BLHeli-S 3S-6S (DShot600)
+# Propulsion        : 4x BLDC 2212 920KV + 1045 Propellers, 3S 5000mAh LiPo
+# All-Up Weight     : 1.25 kg (Hover Throttle ~43% @ 5,060 RPM / 84.3 Hz)
+# Project Code      : 12-SV-2026-DT02 — PTIT HCMC
+# ==============================================================================
+
+# --- Frame Configuration (Quadcopter X-Config) ---
+FRAME_CLASS,1
+FRAME_TYPE,1
+
+# --- Motor & ESC Protocol (DShot600 Digital Telemetry-Clean Output) ---
+MOT_PWM_TYPE,6
+MOT_THST_HOVER,0.43
+MOT_SPIN_ARM,0.10
+MOT_SPIN_MIN,0.15
+
+# --- Cascaded PID Gains (Section 4.3 — Tuned for Asymmetric Two-Tier Stack) ---
+# Outer Angle Loop (500 Hz)
+ATC_ANG_RLL_P,5.300
+ATC_ANG_PIT_P,5.300
+ATC_ANG_YAW_P,4.500
+
+# Inner Rate Loop (2-4 kHz)
+ATC_RAT_RLL_P,0.125
+ATC_RAT_RLL_I,0.110
+ATC_RAT_RLL_D,0.0011
+ATC_RAT_PIT_P,0.125
+ATC_RAT_PIT_I,0.110
+ATC_RAT_PIT_D,0.0011
+
+# --- IMU Filtering & Propeller Resonance Suppression (1045 @ 5,060 RPM = 84.3 Hz) ---
+INS_GYRO_FILTER,42
+INS_HNTCH_ENABLE,1
+INS_HNTCH_MODE,0
+INS_HNTCH_FREQ,84.3
+INS_HNTCH_BW,20.0
+INS_HNTCH_HMNCS,3
+
+# --- Battery Monitor & Failsafe (LiPo 3S 5000mAh, 11.1V nominal, 10.5V cutoff) ---
+BATT_MONITOR,4
+BATT_CAPACITY,5000
+BATT_LOW_VOLT,10.8
+BATT_CRT_VOLT,10.5
+BATT_FS_LOW_ACT,2
+BATT_FS_CRT_ACT,1
+
+# --- Safety & Telemetry ---
+ARMING_CHECK,1
+SERIAL3_PROTOCOL,2
+SERIAL3_BAUD,57

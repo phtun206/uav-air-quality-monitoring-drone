@@ -1,0 +1,31 @@
+# Secrets & local credentials (NEVER commit real WiFi passwords or API keys)
+**/secrets.h
+secrets.h
+.env
+.env.*
+
+# Build artifacts & PlatformIO / Arduino IDE outputs
+.pio/
+build/
+*.bin
+*.elf
+*.hex
+*.map
+
+# Python caches & virtual environments
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+
+# Telemetry logs generated locally
+logs/*.csv
+*.csv
+
+# OS & Editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
