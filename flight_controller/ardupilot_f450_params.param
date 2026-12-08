@@ -1,6 +1,8 @@
 # ==============================================================================
-# ArduCopter Reference Parameters — Quadcopter F450 Two-Tier Air Quality UAV
-# Flight Controller : SpeedyBee F405 WING APP (STM32F405, ICM-42688-P, SPL06)
+# ArduCopter V4.7.0 Reference Parameters — Quadcopter F450 Two-Tier Air Quality UAV
+# Firmware Binary   : flight_controller/firmware/arducopter_with_bl.hex
+# Firmware Target   : SpeedyBeeF405Mini (ArduCopter V4.7.0, ChibiOS, STM32F405)
+# Flight Controller : SpeedyBee F405 (STM32F405, ICM-42688-P, SPL06)
 # ESC 4-in-1        : JHEMCU RuiBet 55A BLHeli-S 3S-6S (DShot600)
 # Propulsion        : 4x BLDC 2212 920KV + 1045 Propellers, 3S 5000mAh LiPo
 # All-Up Weight     : 1.25 kg (Hover Throttle ~43% @ 5,060 RPM / 84.3 Hz)

@@ -5,8 +5,8 @@
 **Autonomous Quadcopter UAV & Real-Time LoRa Air Quality Monitoring System**  
 *Quadcopter F450 · SpeedyBee F405 WING · ArduPilot PID · ESP32 · MQ-135 · DHT11 · GPS NEO-6M · LoRa SX1278 (433 MHz) · ThingSpeak IoT*
 
-[![Verification](https://img.shields.io/badge/Verification-6%2F6_Checks_Passed-10B981?style=flat-square&logo=python&logoColor=white)](tools/verify_system.py)
-[![Flight Controller](https://img.shields.io/badge/FC-SpeedyBee_F405_WING_(STM32F405)-1D4ED8?style=flat-square&logo=stmicroelectronics&logoColor=white)](flight_controller/)
+[![Verification](https://img.shields.io/badge/Verification-7%2F7_Checks_Passed-10B981?style=flat-square&logo=python&logoColor=white)](tools/verify_system.py)
+[![Flight Controller](https://img.shields.io/badge/FC-ArduCopter_V4.7.0_(SpeedyBeeF405)-1D4ED8?style=flat-square&logo=stmicroelectronics&logoColor=white)](flight_controller/firmware/arducopter_with_bl.hex)
 [![Sensing Node](https://img.shields.io/badge/Airborne_IoT-ESP32_DevKit_V1-047857?style=flat-square&logo=espressif&logoColor=white)](firmware/drone_transmitter/)
 [![Telemetry](https://img.shields.io/badge/RF_Link-LoRa_433MHz_32B_CRC16-6D28D9?style=flat-square)](docs/TELEMETRY_PROTOCOL_AND_SENSORS.md)
 [![Research](https://img.shields.io/badge/PTIT_HCMC-NCKH_12--SV--2026--%C4%90T02-B45309?style=flat-square)](#thông-tin-đề-tài--nhóm-nghiên-cứu)
@@ -23,6 +23,22 @@
 | Tổng tải (AUW) & TWR | Thời gian bay thực tế | Ổn định góc (Gió cấp 3–4) | Quan trắc khí bù nhiệt–ẩm | Cự ly LoRa 433 MHz | Độ tin cậy nguồn Tầng 2 |
 | :---: | :---: | :---: | :---: | :---: | :---: |
 | **`1.25 kg`**<br>(`TWR = 2.75`) | **`12 – 14 phút`**<br>*(Lý thuyết `15.1 phút`)* | **`±0.5°`** không gió<br>**`±2.5°`** gió `3.4–5.4 m/s` | **5 chỉ số khí**<br>(`CO₂, CO, NOx, NH₃/Ga, Khói`) | **`1.2 km`** (`PER 2.4%`)<br>Thu tới **`1.5 km`** (`-3.5 dB SNR`) | **`0 lần`** Brownout<br>LM2596 `< 25 mVpp` |
+
+---
+
+## Mô hình Phần cứng Thực tế & Bay Thử nghiệm
+
+<p align="center">
+  <img src="docs/images/drone-prototype-real.png" alt="Mô hình Quadcopter F450 kiến trúc 2 tầng thực tế" width="76%" />
+</p>
+
+<p align="center">
+  <em>Mô hình phần cứng hoàn chỉnh: Khung <strong>Quadcopter F450</strong> chân đáp cao, 4 động cơ <strong>BLDC 2212 920KV + cánh 1045</strong>, <strong>Tầng 1</strong> (SpeedyBee F405 chạy <code>ArduCopter V4.7.0</code> + ESC 4-in-1 RuiBet 55A) tách biệt bằng <strong>4 trụ đồng 45 mm</strong> với <strong>Tầng 2</strong> (ESP32, MQ-135, DHT11, GPS NEO-6M anten gốm, LM2596 và LoRa SX1278 anten xoắn lò xo dựng đứng).</em>
+</p>
+
+| Cận cảnh Mạch Quan trắc & LoRa Tầng 2 | Bay Thử nghiệm Thực địa Ngoài trời |
+| :---: | :---: |
+| <img src="docs/images/tier2-pcb-real.jpg" alt="Cận cảnh mạch Tầng 2 ESP32 LoRa MQ-135 DHT11 LM2596" height="290" /> | <img src="docs/images/drone-outdoor-flight-real.jpg" alt="Drone F450 bay thử nghiệm lơ lửng ngoài trời" height="290" /> |
 
 ---
 
@@ -158,7 +174,17 @@ flowchart LR
 | **3. Khu vực rò rỉ khí Ga / Cồn** | `32.0 °C / 71.0%` | `14.5` | `68.4` | `435.0` | `16.20` | `1.10` | **CẢNH BÁO** |
 | **4. Nguồn khói đốt nhân tạo** | `33.0 °C / 54.1%` | `395.0` | `115.0` | `1,320.0` | `18.50` | `14.80` | **NGUY HIỂM** |
 
-> Xem toàn bộ kết quả đo ổn định gió (`Bảng 4.1`), đánh giá chỉ tiêu (`Bảng 4.4`), hạn chế, hướng phát triển và 10 tài liệu tham khảo tại [`docs/EXPERIMENTAL_RESULTS.md`](docs/EXPERIMENTAL_RESULTS.md). *(Hướng dẫn chèn thêm ảnh chụp bay thực tế F450: [`docs/ADDING_REAL_PHOTOS.md`](docs/ADDING_REAL_PHOTOS.md)).*
+> Xem toàn bộ kết quả đo ổn định gió (`Bảng 4.1`), đánh giá chỉ tiêu (`Bảng 4.4`), hạn chế, hướng phát triển và 10 tài liệu tham khảo tại [`docs/EXPERIMENTAL_RESULTS.md`](docs/EXPERIMENTAL_RESULTS.md).
+
+### 3. Đồng bộ Thời gian thực lên Đám mây ThingSpeak IoT
+
+<p align="center">
+  <img src="docs/images/thingspeak-cloud-live.png" alt="Biểu đồ giám sát 5 chỉ số khí trực tuyến trên ThingSpeak IoT" width="76%" />
+</p>
+
+<p align="center">
+  <em>Dữ liệu thực tế từ trạm thu mặt đất GCS đồng bộ lên kênh <strong>ThingSpeak IoT Cloud</strong> (Khói, Khí Ga, CO₂, CO, NOx), ghi nhận rõ xung tăng nồng độ khi thử nghiệm mẫu khí và quá trình phục hồi về mức nền.</em>
+</p>
 
 ---
 
@@ -179,15 +205,16 @@ uav-air-quality-monitoring-drone/
 │       ├── telemetry_protocol.h               # Bản đồng bộ phục vụ biên dịch trực tiếp bằng Arduino IDE
 │       └── secrets.example.h                  # Mẫu cấu hình WiFi & ThingSpeak (copy sang secrets.h)
 ├── flight_controller/
+│   ├── firmware/
+│   │   └── arducopter_with_bl.hex             # Firmware bay thực tế ArduCopter V4.7.0 (SpeedyBeeF405Mini + Bootloader)
 │   ├── ardupilot_f450_params.param            # Bộ tham số ArduCopter SpeedyBee F405 (PID, Notch 84.3 Hz)
-│   └── FLIGHT_CONTROLLER_TUNING.md            # Hướng dẫn tinh chỉnh PID, chống trôi & Pre-flight Checklist
+│   └── FLIGHT_CONTROLLER_TUNING.md            # Hướng dẫn nạp .hex DFU, tinh chỉnh PID & Pre-flight Checklist
 ├── docs/
 │   ├── HARDWARE_ARCHITECTURE.md               # Phân tích 2 tầng, BOM 14 linh kiện, Pinout & thời gian bay
 │   ├── FLIGHT_DYNAMICS_AND_CONTROL.md         # Hệ phương trình 6-DoF Newton-Euler & Motor Mixer (LaTeX)
 │   ├── TELEMETRY_PROTOCOL_AND_SENSORS.md      # Hóa lý MQ-135, đặc tả khung 32B, LoRa RF & ThingSpeak
 │   ├── EXPERIMENTAL_RESULTS.md                # Số liệu thực nghiệm đầy đủ, đánh giá & tài liệu tham khảo
-│   ├── ADDING_REAL_PHOTOS.md                  # Hướng dẫn bổ sung ảnh thực tế Drone & bay thực địa
-│   └── images/                                # 6 sơ đồ kỹ thuật & biểu đồ thực nghiệm độ phân giải 2x Retina
+│   └── images/                                # Ảnh mô hình thực tế, ThingSpeak live & 6 sơ đồ/biểu đồ 2x Retina
 ├── tools/
 │   ├── verify_system.py                       # Bộ kiểm thử tự động: CRC-16, 32B layout, MQ-135, F450 & bảo mật
 │   ├── gcs_serial_logger.py                   # Công cụ ghi log CSV từ cổng COM Trạm GCS (hỗ trợ --demo)
@@ -231,9 +258,10 @@ python tools/gcs_serial_logger.py --demo --output logs/demo_flight.csv
   pio run -e gcs_receiver
   ```
 
-### 3. Nạp Tham số Mạch điều khiển Bay (SpeedyBee F405 WING)
+### 3. Nạp Firmware & Tham số Mạch điều khiển Bay (`ArduCopter V4.7.0`)
 
-Nạp file [`flight_controller/ardupilot_f450_params.param`](flight_controller/ardupilot_f450_params.param) vào **Mission Planner** / **QGroundControl**, sau đó hiệu chuẩn lại Gia tốc kế, La bàn, ESC DShot600 và tuân thủ bảng kiểm tra an toàn trước bay trong [`FLIGHT_CONTROLLER_TUNING.md`](flight_controller/FLIGHT_CONTROLLER_TUNING.md).
+1. **Nạp firmware nhị phân kèm Bootloader (`DFU Mode`):** Giữ nút `BOOT` trên mạch bay **SpeedyBee F405** khi cắm USB vào máy tính, mở **STM32CubeProgrammer** (hoặc **Betaflight Configurator → Firmware Flasher → Load Firmware [Local]**) và nạp file [`flight_controller/firmware/arducopter_with_bl.hex`](flight_controller/firmware/arducopter_with_bl.hex) (`ArduCopter V4.7.0`, target `SpeedyBeeF405Mini`, ChibiOS, địa chỉ Flash `0x08000000`).
+2. **Nạp bộ tham số khung F450:** Kết nối lại mạch bay qua cổng COM vào **Mission Planner** / **QGroundControl**, nạp [`flight_controller/ardupilot_f450_params.param`](flight_controller/ardupilot_f450_params.param), sau đó hiệu chuẩn Gia tốc kế, La bàn, ESC DShot600 và tuân thủ bảng kiểm tra an toàn trước bay trong [`FLIGHT_CONTROLLER_TUNING.md`](flight_controller/FLIGHT_CONTROLLER_TUNING.md).
 
 ---
 

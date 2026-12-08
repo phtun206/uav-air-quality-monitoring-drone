@@ -1,6 +1,26 @@
-# Cấu hình Điều khiển Bay & Tinh chỉnh PID (SpeedyBee F405 WING + ArduCopter)
+# Cấu hình Điều khiển Bay, Firmware ArduCopter & Tinh chỉnh PID (SpeedyBee F405)
 
-Tài liệu này tổng hợp bộ tham số điều khiển bay, giải thuật lọc rung chấn cánh quạt, cơ chế chống trôi 4 phương khi cất cánh và bảng kiểm tra an toàn trước bay (Pre-flight Checklist) được sử dụng cho mô hình **Quadcopter F450 kiến trúc 2 tầng** (khối lượng toàn tải `AUW = 1.25 kg`).
+Tài liệu này tổng hợp **firmware điều khiển bay thực tế (`arducopter_with_bl.hex`)**, quy trình nạp DFU, bộ tham số Cascaded PID, lọc rung chấn cánh quạt `1045`, cơ chế chống trôi 4 phương khi cất cánh và bảng kiểm tra an toàn trước bay cho mô hình **Quadcopter F450 kiến trúc 2 tầng** (`AUW = 1.25 kg`).
+
+---
+
+## 0. Thông số Firmware Mạch bay Thực tế (`arducopter_with_bl.hex`)
+
+| Thuộc tính | Giá trị xác thực từ file `.hex` |
+| :--- | :--- |
+| **Đường dẫn file** | [`firmware/arducopter_with_bl.hex`](firmware/arducopter_with_bl.hex) |
+| **Phiên bản Firmware** | **`ArduCopter V4.7.0`** (Git commit `1511f271`, RTOS: `ChibiOS`) |
+| **Board Target biên dịch** | **`SpeedyBeeF405Mini`** (`STM32F405` MCU — tích hợp sẵn ArduPilot Bootloader) |
+| **Vùng nhớ Flash** | `0x08000000 .. 0x080DCC38` (`904,248 bytes` mã máy / `2.48 MB` Intel HEX) |
+| **SHA-256 Checksum** | `12ca180e9b8380d0cd56047136e2f78497bdb0985dfd9a510ce986c3a5c8aba5` |
+
+### Hướng dẫn nạp lần đầu (Chế độ STM32 DFU)
+
+1. Tháo toàn bộ cánh quạt `1045` và ngắt nguồn Pin LiPo 3S.
+2. Giữ nút **`BOOT`** trên mạch bay SpeedyBee F405, đồng thời cắm cáp USB vào máy tính để đưa chip `STM32F405` vào chế độ **DFU**.
+3. Dùng **STM32CubeProgrammer** (chọn *USB DFU*) hoặc **Betaflight Configurator → Firmware Flasher → Load Firmware [Local]** chọn file [`firmware/arducopter_with_bl.hex`](firmware/arducopter_with_bl.hex) và nhấn **Flash / Download** (bật *Full Chip Erase*).
+4. Sau khi nạp xong, rút cáp USB và cắm lại bình thường (không giữ nút BOOT); mạch bay sẽ khởi động vào **ArduCopter V4.7.0** và hiển thị cổng COM trong **Mission Planner / QGroundControl**.
+5. Vào mục **Config → Full Parameter List → Load from file** để nạp [`ardupilot_f450_params.param`](ardupilot_f450_params.param) rồi thực hiện hiệu chuẩn Gia tốc kế, La bàn và tay cầm RC.
 
 ---
 

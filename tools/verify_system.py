@@ -9,10 +9,12 @@ Verifies:
   4. MQ-135 SnO2 calibration & nonlinear DHT11 temp/humidity compensation (Eq. 3.3-3.7)
   5. Quadcopter F450 thrust, hover RPM, TWR, and 3S 5000mAh endurance math (Eq. 1.1, 2.1-2.4)
   6. LoRa SX1278 433 MHz Time-on-Air & channel duty-cycle budget (Table 3.2)
+  7. ArduCopter flight controller Intel HEX firmware binary integrity & SHA-256
 """
 
 from __future__ import annotations
 
+import hashlib
 import math
 import pathlib
 import struct
@@ -51,7 +53,7 @@ def test_header_parity() -> None:
         assert src.exists(), f"Missing canonical header: {src}"
         assert dst.exists(), f"Missing synced sketch header: {dst}"
         assert src.read_bytes() == dst.read_bytes(), f"Header drift detected: {src} != {dst}"
-    print("[PASS] 1/6 Shared firmware header parity verified across sketches.")
+    print("[PASS] 1/7 Shared firmware header parity verified across sketches.")
 
 
 def test_credential_hygiene() -> None:
@@ -68,7 +70,7 @@ def test_credential_hygiene() -> None:
                 assert token not in content, f"Hardcoded credential `{token}` leaked in {path}"
     secrets_example = firmware_dir / "gcs_receiver" / "secrets.example.h"
     assert secrets_example.exists(), "Missing secrets.example.h template"
-    print("[PASS] 2/6 Credential hygiene verified (zero hardcoded keys/passwords).")
+    print("[PASS] 2/7 Credential hygiene verified (zero hardcoded keys/passwords).")
 
 
 def test_binary_packet_and_crc16() -> None:
@@ -111,7 +113,7 @@ def test_binary_packet_and_crc16() -> None:
     corrupted = bytearray(frame)
     corrupted[12] ^= 0x01
     assert crc16_ccitt_false(bytes(corrupted[:30])) != struct.unpack("<H", corrupted[30:])[0]
-    print(f"[PASS] 3/6 32-byte TelemetryPacket layout & CRC-16 CCITT (0x{crc:04X}) verified.")
+    print(f"[PASS] 3/7 32-byte TelemetryPacket layout & CRC-16 CCITT (0x{crc:04X}) verified.")
 
 
 def test_mq135_compensation_model() -> None:
@@ -149,7 +151,7 @@ def test_mq135_compensation_model() -> None:
     humid = evaluate(900, 30.0, 80.0)
     assert humid["rs_corr"] > dry["rs_corr"], "Higher humidity must raise Rs_corr to cancel moisture drift"
     print(
-        f"[PASS] 4/6 MQ-135 nonlinear compensation verified "
+        f"[PASS] 4/7 MQ-135 nonlinear compensation verified "
         f"(Clean CO2={clean['co2']:.1f} ppm -> Polluted CO2={polluted['co2']:.1f} ppm)."
     )
 
@@ -179,7 +181,7 @@ def test_quadcopter_physics_and_endurance() -> None:
     t_flight_min = (c_usable_ah / i_total_a) * 60.0
     assert 15.0 <= t_flight_min <= 15.3, f"Expected ~15.1 min theoretical hover, got {t_flight_min:.2f}"
     print(
-        f"[PASS] 5/6 Quadcopter F450 physics verified "
+        f"[PASS] 5/7 Quadcopter F450 physics verified "
         f"(Hover={rpm_hover:.0f} RPM / {n_hover_hz:.1f} Hz, TWR={twr_max:.2f}, Hover={t_flight_min:.1f} min)."
     )
 
@@ -207,8 +209,38 @@ def test_lora_time_on_air_and_duty_cycle() -> None:
     assert t_air_ms < 85.0, f"Unexpectedly high ToA: {t_air_ms:.2f} ms"
     assert duty_cycle_pct < 3.5, f"Duty cycle too high: {duty_cycle_pct:.2f}%"
     print(
-        f"[PASS] 6/6 LoRa SX1278 RF budget verified "
+        f"[PASS] 6/7 LoRa SX1278 RF budget verified "
         f"(32B SF7/125kHz ToA={t_air_ms:.1f} ms, Duty Cycle={duty_cycle_pct:.2f}% @ 2.5 s cadence)."
+    )
+
+
+def test_arducopter_hex_firmware() -> None:
+    hex_path = REPO_ROOT / "flight_controller" / "firmware" / "arducopter_with_bl.hex"
+    assert hex_path.exists(), f"Missing flight controller firmware: {hex_path}"
+
+    raw = hex_path.read_bytes()
+    expected_sha256 = "12ca180e9b8380d0cd56047136e2f78497bdb0985dfd9a510ce986c3a5c8aba5"
+    actual_sha256 = hashlib.sha256(raw).hexdigest()
+    assert actual_sha256 == expected_sha256, f"HEX SHA-256 mismatch: {actual_sha256}"
+
+    lines = raw.decode("ascii").splitlines()
+    assert lines[0] == ":020000040800F2", f"Unexpected base address record: {lines[0]}"
+    assert lines[-1] == ":00000001FF", f"Missing Intel HEX EOF record: {lines[-1]}"
+
+    payload = bytearray()
+    for ln in lines:
+        if not ln.startswith(":"):
+            continue
+        cnt = int(ln[1:3], 16)
+        rtype = int(ln[7:9], 16)
+        if rtype == 0:
+            payload.extend(bytes.fromhex(ln[9 : 9 + cnt * 2]))
+
+    assert b"ArduCopter V4.7.0" in payload, "ArduCopter V4.7.0 signature not found in binary"
+    assert b"SpeedyBeeF405Mini" in payload, "SpeedyBeeF405Mini board signature not found in binary"
+    print(
+        f"[PASS] 7/7 Flight controller HEX verified "
+        f"(ArduCopter V4.7.0 / SpeedyBeeF405Mini, {len(payload):,} B payload, SHA-256 OK)."
     )
 
 
@@ -220,6 +252,7 @@ def main() -> int:
         test_mq135_compensation_model,
         test_quadcopter_physics_and_endurance,
         test_lora_time_on_air_and_duty_cycle,
+        test_arducopter_hex_firmware,
     ]
     print("======================================================================")
     print("  UAV AIR QUALITY MONITORING SYSTEM — AUTOMATED VERIFICATION SUITE    ")
@@ -227,7 +260,7 @@ def main() -> int:
     for fn in tests:
         fn()
     print("======================================================================")
-    print("  ALL 6 VERIFICATION CHECKS PASSED SUCCESSFULLY.                      ")
+    print("  ALL 7 VERIFICATION CHECKS PASSED SUCCESSFULLY.                      ")
     print("======================================================================")
     return 0
 

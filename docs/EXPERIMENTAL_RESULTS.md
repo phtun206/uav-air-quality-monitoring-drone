@@ -1,6 +1,18 @@
 # Kết quả Thực nghiệm, Đánh giá Hệ thống & Hướng Phát triển
 
-Tài liệu này tổng hợp toàn bộ số liệu đo kiểm thực địa của đề tài `12-SV-2026-ĐT02` trên 3 phương diện: **độ ổn định bay chống gió**, **độ chính xác quan trắc 5 chỉ số khí qua 4 kịch bản thực tế** và **đặc tính truyền thông vô tuyến LoRa 433 MHz ở cự ly 100 m – 1.5 km**.
+Tài liệu này tổng hợp toàn bộ kết quả chế tạo phần cứng thực tế và số liệu đo kiểm thực địa của đề tài `12-SV-2026-ĐT02` trên 3 phương diện: **độ ổn định bay chống gió**, **độ chính xác quan trắc 5 chỉ số khí qua 4 kịch bản thực tế** và **đặc tính truyền thông vô tuyến LoRa 433 MHz ở cự ly 100 m – 1.5 km**.
+
+---
+
+## 0. Mô hình Phần cứng Hoàn chỉnh & Bay Thử nghiệm Thực tế
+
+<p align="center">
+  <img src="images/drone-prototype-real.png" alt="Mô hình Quadcopter F450 2 tầng hoàn chỉnh" width="70%" />
+</p>
+
+| Mạch Quan trắc & LoRa Tầng 2 Thực tế | Bay Lơ lửng Thử nghiệm Ngoài trời |
+| :---: | :---: |
+| <img src="images/tier2-pcb-real.jpg" alt="Cận cảnh mạch cảm biến Tầng 2" height="260" /> | <img src="images/drone-outdoor-flight-real.jpg" alt="Drone F450 bay thử nghiệm ngoài trời" height="260" /> |
 
 ---
 
@@ -53,6 +65,12 @@ Dữ liệu đo thực tế sau khi qua bộ lọc trung bình động 10 mẫu 
 | **2. Bãi xe máy giờ cao điểm** (cao độ `5 m`) | `33.2 °C`, `62.4%` | `32.8` | `24.5` | `742.0` | `8.90` | `5.20` | **Ô NHIỄM TRUNG BÌNH** |
 | **3. Khu vực rò rỉ khí Ga / Cồn** | `32.0 °C`, `71.0%` | `14.5` | `68.4` | `435.0` | `16.20` | `1.10` | **CẢNH BÁO (Rò rỉ)** |
 | **4. Nguồn khói đốt nhân tạo** | `33.0 °C`, `54.1%` | `395.0` | `115.0` | `1,320.0` | `18.50` | `14.80` | **NGUY HIỂM** |
+
+### Biểu đồ Giám sát Trực tuyến trên Đám mây ThingSpeak IoT
+
+<p align="center">
+  <img src="images/thingspeak-cloud-live.png" alt="Đồ thị thực tế 5 trường khí trên ThingSpeak IoT Cloud" width="76%" />
+</p>
 
 ---
 
