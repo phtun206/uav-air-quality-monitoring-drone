@@ -10,6 +10,7 @@ Verifies:
   5. Quadcopter F450 thrust, hover RPM, TWR, and 3S 5000mAh endurance math (Eq. 1.1, 2.1-2.4)
   6. LoRa SX1278 433 MHz Time-on-Air & channel duty-cycle budget (Table 3.2)
   7. ArduCopter flight controller Intel HEX firmware binary integrity & SHA-256
+  8. 3D CAD binary STL meshes (Tier-2 enclosure) & outdoor flight demo media
 """
 
 from __future__ import annotations
@@ -53,7 +54,7 @@ def test_header_parity() -> None:
         assert src.exists(), f"Missing canonical header: {src}"
         assert dst.exists(), f"Missing synced sketch header: {dst}"
         assert src.read_bytes() == dst.read_bytes(), f"Header drift detected: {src} != {dst}"
-    print("[PASS] 1/7 Shared firmware header parity verified across sketches.")
+    print("[PASS] 1/8 Shared firmware header parity verified across sketches.")
 
 
 def test_credential_hygiene() -> None:
@@ -70,7 +71,7 @@ def test_credential_hygiene() -> None:
                 assert token not in content, f"Hardcoded credential `{token}` leaked in {path}"
     secrets_example = firmware_dir / "gcs_receiver" / "secrets.example.h"
     assert secrets_example.exists(), "Missing secrets.example.h template"
-    print("[PASS] 2/7 Credential hygiene verified (zero hardcoded keys/passwords).")
+    print("[PASS] 2/8 Credential hygiene verified (zero hardcoded keys/passwords).")
 
 
 def test_binary_packet_and_crc16() -> None:
@@ -113,7 +114,7 @@ def test_binary_packet_and_crc16() -> None:
     corrupted = bytearray(frame)
     corrupted[12] ^= 0x01
     assert crc16_ccitt_false(bytes(corrupted[:30])) != struct.unpack("<H", corrupted[30:])[0]
-    print(f"[PASS] 3/7 32-byte TelemetryPacket layout & CRC-16 CCITT (0x{crc:04X}) verified.")
+    print(f"[PASS] 3/8 32-byte TelemetryPacket layout & CRC-16 CCITT (0x{crc:04X}) verified.")
 
 
 def test_mq135_compensation_model() -> None:
@@ -151,7 +152,7 @@ def test_mq135_compensation_model() -> None:
     humid = evaluate(900, 30.0, 80.0)
     assert humid["rs_corr"] > dry["rs_corr"], "Higher humidity must raise Rs_corr to cancel moisture drift"
     print(
-        f"[PASS] 4/7 MQ-135 nonlinear compensation verified "
+        f"[PASS] 4/8 MQ-135 nonlinear compensation verified "
         f"(Clean CO2={clean['co2']:.1f} ppm -> Polluted CO2={polluted['co2']:.1f} ppm)."
     )
 
@@ -181,7 +182,7 @@ def test_quadcopter_physics_and_endurance() -> None:
     t_flight_min = (c_usable_ah / i_total_a) * 60.0
     assert 15.0 <= t_flight_min <= 15.3, f"Expected ~15.1 min theoretical hover, got {t_flight_min:.2f}"
     print(
-        f"[PASS] 5/7 Quadcopter F450 physics verified "
+        f"[PASS] 5/8 Quadcopter F450 physics verified "
         f"(Hover={rpm_hover:.0f} RPM / {n_hover_hz:.1f} Hz, TWR={twr_max:.2f}, Hover={t_flight_min:.1f} min)."
     )
 
@@ -209,7 +210,7 @@ def test_lora_time_on_air_and_duty_cycle() -> None:
     assert t_air_ms < 85.0, f"Unexpectedly high ToA: {t_air_ms:.2f} ms"
     assert duty_cycle_pct < 3.5, f"Duty cycle too high: {duty_cycle_pct:.2f}%"
     print(
-        f"[PASS] 6/7 LoRa SX1278 RF budget verified "
+        f"[PASS] 6/8 LoRa SX1278 RF budget verified "
         f"(32B SF7/125kHz ToA={t_air_ms:.1f} ms, Duty Cycle={duty_cycle_pct:.2f}% @ 2.5 s cadence)."
     )
 
@@ -239,8 +240,32 @@ def test_arducopter_hex_firmware() -> None:
     assert b"ArduCopter V4.7.0" in payload, "ArduCopter V4.7.0 signature not found in binary"
     assert b"SpeedyBeeF405Mini" in payload, "SpeedyBeeF405Mini board signature not found in binary"
     print(
-        f"[PASS] 7/7 Flight controller HEX verified "
+        f"[PASS] 7/8 Flight controller HEX verified "
         f"(ArduCopter V4.7.0 / SpeedyBeeF405Mini, {len(payload):,} B payload, SHA-256 OK)."
+    )
+
+
+def test_cad_and_media_assets() -> None:
+    expected_stls = {
+        "Bottom_Base_Tang2.STL": 2620,
+        "Top_Cover_Tang2.STL": 844,
+        "Hop_Bao_Ve_Tang2_Exploded.STL": 3464,
+    }
+    cad_dir = REPO_ROOT / "cad"
+    for fname, expected_tris in expected_stls.items():
+        p = cad_dir / fname
+        assert p.exists(), f"Missing CAD STL file: {p}"
+        raw = p.read_bytes()
+        tris = struct.unpack("<I", raw[80:84])[0]
+        assert tris == expected_tris, f"{fname}: expected {expected_tris} tris, got {tris}"
+        assert len(raw) == 84 + tris * 50, f"{fname}: invalid binary STL byte length"
+
+    assert (cad_dir / "Auto_Build_SLDPRT_Macro.txt").exists(), "Missing SolidWorks VBA macro"
+    demo_mp4 = REPO_ROOT / "docs" / "media" / "drone-flight-demo.mp4"
+    assert demo_mp4.exists() and demo_mp4.stat().st_size > 1_000_000, "Missing flight demo MP4"
+    print(
+        f"[PASS] 8/8 CAD STL meshes (3 binary STLs + SW macro) & flight demo MP4 "
+        f"({demo_mp4.stat().st_size / (1024 * 1024):.1f} MB) verified."
     )
 
 
@@ -253,6 +278,7 @@ def main() -> int:
         test_quadcopter_physics_and_endurance,
         test_lora_time_on_air_and_duty_cycle,
         test_arducopter_hex_firmware,
+        test_cad_and_media_assets,
     ]
     print("======================================================================")
     print("  UAV AIR QUALITY MONITORING SYSTEM — AUTOMATED VERIFICATION SUITE    ")
@@ -260,7 +286,7 @@ def main() -> int:
     for fn in tests:
         fn()
     print("======================================================================")
-    print("  ALL 7 VERIFICATION CHECKS PASSED SUCCESSFULLY.                      ")
+    print("  ALL 8 VERIFICATION CHECKS PASSED SUCCESSFULLY.                      ")
     print("======================================================================")
     return 0
 

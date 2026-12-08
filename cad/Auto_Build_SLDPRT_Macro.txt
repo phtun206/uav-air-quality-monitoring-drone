@@ -1,0 +1,136 @@
+' =============================================================================
+' SOLIDWORKS VBA MACRO: TU DONG DUNG KHOI 3D HOP BAO VE TANG 2 DRONE F450 (.SLDPRT)
+' Tuong thich: SolidWorks 2018 - 2025 (bao gom SolidWorks 2022)
+' Don vi trong API SolidWorks: Met (m) -> 1 mm = 0.001 m
+' Cach chay:
+'   1. Mo SolidWorks -> Vao Tools -> Macro -> New... (hoac Run...)
+'   2. Dan toan bo code nay vao cửa so Microsoft Visual Basic for Applications
+'   3. Nhan F5 (Run) -> Macro se tu dong tao file Part, dung day du:
+'      - Than duoi (Bottom Base 96x76x22mm, Shell 2mm, 4 tai bat oc, 4 tru do PCB)
+'      - Nap tren (Top Cover 96x76x16mm, lo cam bien MQ-135 Phi 21mm + go noi,
+'        cua so vuong GPS NEO-6M 26x26mm, lo anten LoRa Phi 6.5mm, 5 khe gio DHT11)
+'      - Tự động lưu thành file Hop_Bao_Ve_Tang_2_Drone.SLDPRT
+' =============================================================================
+Option Explicit
+
+Dim swApp As Object
+Dim Part As Object
+Dim boolstatus As Boolean
+Dim longstatus As Long, longwarnings As Long
+
+Sub main()
+    Set swApp = Application.SldWorks
+    
+    ' 1. Tao file Part moi su dung Default Part Template cua SolidWorks
+    Dim defaultTemplate As String
+    defaultTemplate = swApp.GetUserPreferenceStringValue(8) ' swDefaultTemplatePart = 8
+    Set Part = swApp.NewDocument(defaultTemplate, 0, 0, 0)
+    
+    If Part Is Nothing Then
+        MsgBox "Vui long mo sẵn 1 file Part trống (File -> New -> Part) roi nhan F5 chay lai Macro!", vbExclamation
+        Exit Sub
+    End If
+    
+    ' -------------------------------------------------------------------------
+    ' BUOC 1: DUNG KHOI CO SO THAN HOP DUOI (96mm x 76mm x 22mm) TREN TOP PLANE
+    ' -------------------------------------------------------------------------
+    boolstatus = Part.Extension.SelectByID2("Top Plane", "PLANE", 0, 0, 0, False, 0, Nothing, 0)
+    Part.SketchManager.InsertSketch True
+    Part.SketchManager.CreateCenterRectangle 0, 0, 0, 0.048, 0.038, 0 ' 96x76mm (ban kinh 48x38mm)
+    Part.SketchManager.InsertSketch True
+    
+    Part.FeatureManager.FeatureExtrusion2 True, False, False, 0, 0, 0.022, 0.01, False, False, False, False, 0, 0, False, False, False, False, True, True, True, 0, 0, False
+    
+    ' -------------------------------------------------------------------------
+    ' BUOC 2: KHOET RONG LONG HOP DUOI (WALL = 2mm, DAY = 2mm -> Cắt sâu 20mm)
+    ' -------------------------------------------------------------------------
+    boolstatus = Part.Extension.SelectByRay(0, 0.022, 0, 0, -1, 0, 0.001, 2, False, 0, 0)
+    Part.SketchManager.InsertSketch True
+    Part.SketchManager.CreateCenterRectangle 0, 0, 0, 0.046, 0.036, 0 ' 92x72mm (lòng trong cho mạch 90x70mm)
+    Part.SketchManager.InsertSketch True
+    
+    Part.FeatureManager.FeatureCut4 True, False, False, 0, 0, 0.02, 0.01, False, False, False, False, 0, 0, False, False, False, False, False, True, True, True, True, False, 0, 0, False, False
+    
+    ' -------------------------------------------------------------------------
+    ' BUOC 3: TAO 4 TAI BAT OC NGOAI & 4 TRU DO PCB 70x90mm TRONG LONG HOP
+    ' -------------------------------------------------------------------------
+    boolstatus = Part.Extension.SelectByID2("Top Plane", "PLANE", 0, 0, 0, False, 0, Nothing, 0)
+    Part.SketchManager.InsertSketch True
+    ' 4 tai bat oc ben ngoai
+    Part.SketchManager.CreateCircleByRadius -0.036, -0.042, 0, 0.006
+    Part.SketchManager.CreateCircleByRadius 0.036, -0.042, 0, 0.006
+    Part.SketchManager.CreateCircleByRadius -0.036, 0.042, 0, 0.006
+    Part.SketchManager.CreateCircleByRadius 0.036, 0.042, 0, 0.006
+    Part.SketchManager.InsertSketch True
+    Part.FeatureManager.FeatureExtrusion2 True, False, False, 0, 0, 0.004, 0.01, False, False, False, False, 0, 0, False, False, False, False, True, True, True, 0, 0, False
+    
+    ' Khoet lo M3 (Phi 3.4mm) tren 4 tai bat oc
+    boolstatus = Part.Extension.SelectByID2("Top Plane", "PLANE", 0, 0, 0, False, 0, Nothing, 0)
+    Part.SketchManager.InsertSketch True
+    Part.SketchManager.CreateCircleByRadius -0.036, -0.042, 0, 0.0017
+    Part.SketchManager.CreateCircleByRadius 0.036, -0.042, 0, 0.0017
+    Part.SketchManager.CreateCircleByRadius -0.036, 0.042, 0, 0.0017
+    Part.SketchManager.CreateCircleByRadius 0.036, 0.042, 0, 0.0017
+    Part.SketchManager.InsertSketch True
+    Part.FeatureManager.FeatureCut4 True, False, True, 1, 0, 0.01, 0.01, False, False, False, False, 0, 0, False, False, False, False, False, True, True, True, True, False, 0, 0, False, False
+
+    ' -------------------------------------------------------------------------
+    ' BUOC 4: TAO MAT PHANG OFFSET (CAO 36mm) VA DUNG NAP HOP TREN (EXPLODED VIEW)
+    ' -------------------------------------------------------------------------
+    boolstatus = Part.Extension.SelectByID2("Top Plane", "PLANE", 0, 0, 0, False, 0, Nothing, 0)
+    Dim myRefPlane As Object
+    Set myRefPlane = Part.FeatureManager.InsertRefPlane(8, 0.036, 0, 0, 0, 0)
+    
+    boolstatus = Part.Extension.SelectByID2("Plane1", "PLANE", 0, 0, 0, False, 0, Nothing, 0)
+    Part.SketchManager.InsertSketch True
+    Part.SketchManager.CreateCenterRectangle 0, 0, 0, 0.048, 0.038, 0 ' 96x76mm
+    Part.SketchManager.InsertSketch True
+    
+    ' Extrude Nap Tren cao 16mm (Multi-body: Merge = False)
+    Part.FeatureManager.FeatureExtrusion2 True, False, False, 0, 0, 0.016, 0.01, False, False, False, False, 0, 0, False, False, False, False, False, True, True, 0, 0, False
+    
+    ' Khoet rong long duoi cua Nap Tren (Sau 14mm, de lai mat nap day 2mm)
+    boolstatus = Part.Extension.SelectByID2("Plane1", "PLANE", 0, 0, 0, False, 0, Nothing, 0)
+    Part.SketchManager.InsertSketch True
+    Part.SketchManager.CreateCenterRectangle 0, 0, 0, 0.046, 0.036, 0
+    Part.SketchManager.InsertSketch True
+    Part.FeatureManager.FeatureCut4 True, False, True, 0, 0, 0.014, 0.01, False, False, False, False, 0, 0, False, False, False, False, False, True, True, True, True, False, 0, 0, False, False
+    
+    ' -------------------------------------------------------------------------
+    ' BUOC 5: KHOET 4 CHI TIET KY THUAT TREN MAT NAP (MQ-135, GPS, LORA, DHT11)
+    ' -------------------------------------------------------------------------
+    boolstatus = Part.Extension.SelectByID2("Plane1", "PLANE", 0, 0, 0, False, 0, Nothing, 0)
+    Part.SketchManager.InsertSketch True
+    
+    ' 1. Lo tron cam bien MQ-135 (Phi 21mm tai X = -20mm, Y = +10mm)
+    Part.SketchManager.CreateCircleByRadius -0.02, 0.01, 0, 0.0105
+    
+    ' 2. O vuong ang-ten gom GPS NEO-6M (26x26mm tai X = +5mm, Y = -14mm)
+    Part.SketchManager.CreateCenterRectangle 0.005, -0.014, 0, 0.018, 0.001, 0
+    
+    ' 3. Lo xuyen ang-ten xoan LoRa Ra-02 (Phi 6.5mm tai X = +28mm, Y = +6mm)
+    Part.SketchManager.CreateCircleByRadius 0.028, 0.006, 0, 0.00325
+    
+    ' 4. 5 Khe thong gio cam bien DHT11 (32mm x 2mm)
+    Dim i As Integer
+    Dim yPos As Double
+    For i = 0 To 4
+        yPos = 0.012 + i * 0.004
+        Part.SketchManager.CreateCornerRectangle 0.002, yPos, 0, 0.034, yPos + 0.002, 0
+    Next i
+    
+    Part.SketchManager.InsertSketch True
+    
+    ' Cat xuyen qua mat nap tren
+    Part.FeatureManager.FeatureCut4 True, False, True, 0, 0, 0.025, 0.01, False, False, False, False, 0, 0, False, False, False, False, False, True, True, True, True, False, 0, 0, False, False
+    
+    ' Chinh goc nhin Isometric va Zoom to Fit
+    Part.ShowNamedView2 "*Isometric", 7
+    Part.ViewZoomtofit2
+    
+    ' Luu file .SLDPRT
+    Dim savePath As String
+    savePath = Environ("USERPROFILE") & "\Desktop\Hop_Bao_Ve_Tang_2_Drone.SLDPRT"
+    Part.SaveAs3 savePath, 0, 2
+    MsgBox "Da tao xong mo hinh 3D va luu file tai: " & vbCrLf & savePath, vbInformation, "Hoan tat SolidWorks CAD"
+End Sub

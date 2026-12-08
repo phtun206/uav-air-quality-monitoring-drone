@@ -5,10 +5,11 @@
 **Autonomous Quadcopter UAV & Real-Time LoRa Air Quality Monitoring System**  
 *Quadcopter F450 · SpeedyBee F405 WING · ArduPilot PID · ESP32 · MQ-135 · DHT11 · GPS NEO-6M · LoRa SX1278 (433 MHz) · ThingSpeak IoT*
 
-[![Verification](https://img.shields.io/badge/Verification-7%2F7_Checks_Passed-10B981?style=flat-square&logo=python&logoColor=white)](tools/verify_system.py)
+[![Verification](https://img.shields.io/badge/Verification-8%2F8_Checks_Passed-10B981?style=flat-square&logo=python&logoColor=white)](tools/verify_system.py)
 [![Flight Controller](https://img.shields.io/badge/FC-ArduCopter_V4.7.0_(SpeedyBeeF405)-1D4ED8?style=flat-square&logo=stmicroelectronics&logoColor=white)](flight_controller/firmware/arducopter_with_bl.hex)
 [![Sensing Node](https://img.shields.io/badge/Airborne_IoT-ESP32_DevKit_V1-047857?style=flat-square&logo=espressif&logoColor=white)](firmware/drone_transmitter/)
 [![Telemetry](https://img.shields.io/badge/RF_Link-LoRa_433MHz_32B_CRC16-6D28D9?style=flat-square)](docs/TELEMETRY_PROTOCOL_AND_SENSORS.md)
+[![3D CAD](https://img.shields.io/badge/3D_CAD-SolidWorks_STL_Enclosure-D97706?style=flat-square)](cad/)
 [![Research](https://img.shields.io/badge/PTIT_HCMC-NCKH_12--SV--2026--%C4%90T02-B45309?style=flat-square)](#thông-tin-đề-tài--nhóm-nghiên-cứu)
 [![License](https://img.shields.io/badge/License-MIT-10B981?style=flat-square)](LICENSE)
 
@@ -39,6 +40,14 @@
 | Cận cảnh Mạch Quan trắc & LoRa Tầng 2 | Bay Thử nghiệm Thực địa Ngoài trời |
 | :---: | :---: |
 | <img src="docs/images/tier2-pcb-real.jpg" alt="Cận cảnh mạch Tầng 2 ESP32 LoRa MQ-135 DHT11 LM2596" height="290" /> | <img src="docs/images/drone-outdoor-flight-real.jpg" alt="Drone F450 bay thử nghiệm lơ lửng ngoài trời" height="290" /> |
+
+<p align="center">
+  <a href="docs/media/drone-flight-demo.mp4">
+    <img src="https://img.shields.io/badge/%E2%96%B6_Xem_Video_Bay_Th%E1%BB%B1c_T%E1%BA%BF_%26_Telemetry_LoRa_Tr%E1%BB%B1c_Ti%E1%BA%BFp_(MP4)-EF4444?style=for-the-badge" alt="Xem Video Bay Thực Tế Drone F450" />
+  </a>
+</p>
+
+> **Video bay thực nghiệm ([`docs/media/drone-flight-demo.mp4`](docs/media/drone-flight-demo.mp4)):** Ghi lại toàn bộ chu trình cất cánh ổn định, bay lơ lửng giữa trời gió ngoài thực địa và hạ cánh an toàn của Quadcopter F450 2 tầng, đồng thời hiển thị thời gian thực gói tin LoRa 433 MHz về Serial Monitor trạm mặt đất GCS và đồ thị trực tuyến trên **ThingSpeak IoT Cloud**.
 
 ---
 
@@ -108,6 +117,14 @@ flowchart LR
 
 - **Giải quyết triệt để 3 bài toán cốt lõi của UAV quan trắc:** cách ly bức xạ EMI tần số `24–48 kHz` từ ESC 55A sang đường analog MQ-135, cách ly nhiệt lượng `50–65 °C` khỏi cảm biến DHT11/MQ-135, và loại bỏ hoàn toàn lỗi sụt áp **Brownout Reset** trên ESP32 nhờ nhánh hạ áp độc lập `LM2596`.
 - **Chi tiết phần cứng, BOM 14 linh kiện và tính toán năng lượng:** xem [`docs/HARDWARE_ARCHITECTURE.md`](docs/HARDWARE_ARCHITECTURE.md).
+
+#### Thiết kế Cơ khí 3D Hộp Bảo vệ Tầng 2 (SolidWorks `.STL`)
+
+<p align="center">
+  <img src="docs/images/tier2-cad-enclosure.png" alt="Thiết kế CAD 3D hộp bảo vệ Tầng 2 in 3D PLA" width="96%" />
+</p>
+
+> Xem & xoay trực tiếp mô hình 3D ngay trên GitHub: **[Tổ hợp Exploded View](cad/Hop_Bao_Ve_Tang2_Exploded.STL)** · **[Nắp trên cảm biến](cad/Top_Cover_Tang2.STL)** · **[Đế dưới M3](cad/Bottom_Base_Tang2.STL)** · **[SolidWorks VBA Macro](cad/Auto_Build_SLDPRT_Macro.txt)** — chi tiết in 3D tại [`cad/README.md`](cad/README.md).
 
 ### 2. Sơ đồ Nối dây Chi tiết & Ánh xạ Chân (Pinout)
 
@@ -209,12 +226,19 @@ uav-air-quality-monitoring-drone/
 │   │   └── arducopter_with_bl.hex             # Firmware bay thực tế ArduCopter V4.7.0 (SpeedyBeeF405Mini + Bootloader)
 │   ├── ardupilot_f450_params.param            # Bộ tham số ArduCopter SpeedyBee F405 (PID, Notch 84.3 Hz)
 │   └── FLIGHT_CONTROLLER_TUNING.md            # Hướng dẫn nạp .hex DFU, tinh chỉnh PID & Pre-flight Checklist
+├── cad/
+│   ├── Hop_Bao_Ve_Tang2_Exploded.STL          # Mô hình 3D hộp bảo vệ Tầng 2 (Exploded View, xem 3D trên GitHub)
+│   ├── Top_Cover_Tang2.STL                    # Nắp trên khoét lỗ MQ-135 Ø21, GPS 26×26, LoRa Ø6.5, 5 khe DHT11
+│   ├── Bottom_Base_Tang2.STL                  # Đế dưới 96×76 mm + 4 tai bắt trụ đồng M3 + 4 trụ đỡ PCB
+│   ├── Auto_Build_SLDPRT_Macro.txt            # SolidWorks VBA Macro dựng tự động file .SLDPRT
+│   └── README.md                              # Bảng kích thước & thông số in 3D PLA/PETG
 ├── docs/
 │   ├── HARDWARE_ARCHITECTURE.md               # Phân tích 2 tầng, BOM 14 linh kiện, Pinout & thời gian bay
 │   ├── FLIGHT_DYNAMICS_AND_CONTROL.md         # Hệ phương trình 6-DoF Newton-Euler & Motor Mixer (LaTeX)
 │   ├── TELEMETRY_PROTOCOL_AND_SENSORS.md      # Hóa lý MQ-135, đặc tả khung 32B, LoRa RF & ThingSpeak
 │   ├── EXPERIMENTAL_RESULTS.md                # Số liệu thực nghiệm đầy đủ, đánh giá & tài liệu tham khảo
-│   └── images/                                # Ảnh mô hình thực tế, ThingSpeak live & 6 sơ đồ/biểu đồ 2x Retina
+│   ├── images/                                # Ảnh mô hình thực tế, CAD 3D, ThingSpeak live & 6 sơ đồ/biểu đồ 2x
+│   └── media/drone-flight-demo.mp4            # Video bay thực nghiệm ngoài trời + Telemetry LoRa/ThingSpeak live
 ├── tools/
 │   ├── verify_system.py                       # Bộ kiểm thử tự động: CRC-16, 32B layout, MQ-135, F450 & bảo mật
 │   ├── gcs_serial_logger.py                   # Công cụ ghi log CSV từ cổng COM Trạm GCS (hỗ trợ --demo)
